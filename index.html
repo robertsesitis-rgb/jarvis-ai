@@ -62,10 +62,15 @@ function listen(){
   "JARVIS tevi sadzirdēja!";
  };
 
- recognition.onerror=function(){
+recognition.onerror=function(event){
   document.getElementById("status").textContent=
-  "Neizdevās izmantot mikrofonu. Pārbaudi atļaujas.";
- };
+  "JARVIS kļūda: " + event.error;
+};
+
+recognition.onstart=function(){
+  document.getElementById("status").textContent=
+  "JARVIS klausās...";
+}; 
 
  recognition.start();
 }
