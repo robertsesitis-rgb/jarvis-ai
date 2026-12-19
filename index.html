@@ -4,76 +4,267 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS AI</title>
+<meta name="theme-color" content="#030914">
+<title>JARVIS AI 2.0</title>
+
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;background:#030914;color:#00cfff;
-font-family:Arial;text-align:center;
-min-height:100vh;padding:50px 15px;
+ margin:0;
+ background:#030914;
+ color:#00d9ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ text-align:center;
+ padding:25px 16px;
 }
-h1{letter-spacing:8px;text-shadow:0 0 20px #00cfff}
-.circle{
-width:200px;height:200px;border:3px solid #00cfff;
-border-radius:50%;margin:40px auto;
-display:grid;place-items:center;font-size:65px;
-box-shadow:0 0 35px #007bff,inset 0 0 30px #007bff;
+h1{
+ letter-spacing:8px;
+ text-shadow:0 0 20px #00cfff;
+ margin-top:25px;
+}
+.subtitle{color:#7899ad;font-size:13px}
+.reactor{
+ width:190px;height:190px;
+ border:3px solid #00cfff;
+ border-radius:50%;
+ margin:30px auto;
+ display:grid;
+ place-items:center;
+ box-shadow:0 0 35px #007bff,
+ inset 0 0 35px #007bff;
+}
+.core{
+ width:65px;height:65px;
+ background:#00cfff;
+ border-radius:50%;
+ box-shadow:0 0 30px #00cfff;
+}
+.status{
+ color:#00d9ff;
+ margin:20px auto;
+ min-height:25px;
 }
 button{
-background:transparent;color:#00cfff;
-border:2px solid #00cfff;border-radius:30px;
-padding:15px 25px;font-size:17px;margin:8px;
+ background:#061b30;
+ border:1px solid #00cfff;
+ color:#00d9ff;
+ padding:13px 20px;
+ border-radius:25px;
+ font-size:15px;
+ margin:5px;
 }
-#status{margin-top:25px}
-#result{color:white;margin:25px auto;max-width:500px}
+button:active{background:#06476a}
+.chat{
+ max-width:550px;
+ margin:25px auto;
+ border:1px solid #075078;
+ border-radius:18px;
+ padding:15px;
+ background:#071426;
+ text-align:left;
+}
+.messages{
+ height:220px;
+ overflow-y:auto;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.message{
+ padding:12px;
+ border-radius:12px;
+ max-width:90%;
+ line-height:1.5;
+}
+.jarvis{
+ background:#0b2941;
+ color:#b9efff;
+ align-self:flex-start;
+}
+.user{
+ background:#075078;
+ color:white;
+ align-self:flex-end;
+}
+.inputrow{display:flex;gap:7px;margin-top:12px}
+input{
+ min-width:0;
+ flex:1;
+ padding:13px;
+ border-radius:12px;
+ border:1px solid #0879a5;
+ background:#030914;
+ color:white;
+ font-size:15px;
+}
+.small{color:#7899ad;font-size:12px}
 </style>
 </head>
+
 <body>
+
 <h1>JARVIS AI</h1>
-<div class="circle">◉</div>
+<p class="subtitle">PERSONAL AI ASSISTANT · VERSION 2.0</p>
+
+<div class="reactor">
+ <div class="core"></div>
+</div>
+
+<p class="status" id="status">
+JARVIS sistēma gatava.
+</p>
+
 <button onclick="listen()">🎙️ RUNĀ AR JARVIS</button>
-<p id="status">Sistēma gaida...</p>
-<p id="result">Tavs teksts parādīsies šeit.</p>
+<button onclick="stopVoice()">■ APTURĒT</button>
+
+<div class="chat">
+ <div class="messages" id="messages">
+  <div class="message jarvis">
+   Sveicināts! Es esmu JARVIS. Kā varu palīdzēt?
+  </div>
+ </div>
+
+ <div class="inputrow">
+  <input id="userInput"
+   placeholder="Raksti JARVIS..."
+   onkeydown="if(event.key==='Enter')sendMessage()">
+  <button onclick="sendMessage()">➤</button>
+ </div>
+</div>
+
+<p class="small">
+JARVIS AI 2.0 · PERSONAL ASSISTANT
+</p>
 
 <script>
+const statusText=document.getElementById("status");
+const messages=document.getElementById("messages");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ messages.appendChild(div);
+ messages.scrollTop=messages.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window)){
+  statusText.textContent="Balss atskaņošana nav pieejama.";
+  return;
+ }
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.lang="lv-LV";
+ speech.rate=0.95;
+ speechSynthesis.speak(speech);
+}
+
+function getAnswer(text){
+ const q=text.toLowerCase();
+
+ if(q.includes("sveiks") || q.includes("sveiki"))
+  return "Sveicināts! JARVIS sistēma ir gatava.";
+
+ if(q.includes("kā tevi sauc"))
+  return "Mani sauc JARVIS. Es esmu tavs digitālais asistents.";
+
+ if(q.includes("kā tev iet"))
+  return "Visas manas sistēmas ir gatavībā!";
+
+ if(q.includes("cik ir pulkstenis"))
+  return "Pašlaik ir "+new Date().toLocaleTimeString("lv-LV") + ".";
+
+ if(q.includes("datums"))
+  return "Šodien ir "+new Date().toLocaleDateString("lv-LV") + ".";
+
+ if(q.includes("ko tu vari"))
+  return "Es varu sarunāties, atbildēt uz dažiem jautājumiem un runāt ar balsi.";
+
+ if(q.includes("paldies"))
+  return "Vienmēr laipni!";
+
+ return "Es saņēmu tavu ziņu. Lai atbildētu uz sarežģītākiem jautājumiem, man vēl jāpievieno īsta mākslīgā intelekta sistēma.";
+}
+
+function sendMessage(){
+ const input=document.getElementById("userInput");
+ const text=input.value.trim();
+ if(!text)return;
+
+ addMessage(text,"user");
+ input.value="";
+
+ statusText.textContent="JARVIS apstrādā ziņu...";
+
+ const answer=getAnswer(text);
+ addMessage(answer,"jarvis");
+ speak(answer);
+
+ statusText.textContent="JARVIS gatavs.";
+}
+
+let recognition=null;
+
 function listen(){
- const SpeechRecognition =
+ const SpeechRecognition=
  window.SpeechRecognition ||
  window.webkitSpeechRecognition;
 
  if(!SpeechRecognition){
-  document.getElementById("status").textContent=
-  "Šī pārlūkprogramma neatbalsta balss atpazīšanu.";
+  statusText.textContent=
+  "Balss atpazīšana šajā Safari nav pieejama. Izmanto teksta ievadi.";
   return;
  }
 
- const recognition=new SpeechRecognition();
- recognition.lang="en-US";
- recognition.interimResults=false;
+ try{
+  recognition=new SpeechRecognition();
+  recognition.lang="lv-LV";
+  recognition.interimResults=false;
+  recognition.continuous=false;
 
- document.getElementById("status").textContent=
- "JARVIS klausās...";
+  recognition.onstart=()=>{
+   statusText.textContent="JARVIS klausās...";
+  };
 
- recognition.onresult=function(event){
-  const text=event.results[0][0].transcript;
-  document.getElementById("result").textContent=
-  "Tu teici: "+text;
-  document.getElementById("status").textContent=
-  "JARVIS tevi sadzirdēja!";
- };
+  recognition.onresult=(event)=>{
+   const text=event.results[0][0].transcript;
+   document.getElementById("userInput").value=text;
+   statusText.textContent="Balss atpazīta!";
+   sendMessage();
+  };
 
-recognition.onerror=function(event){
-  document.getElementById("status").textContent=
-  "JARVIS kļūda: " + event.error;
-};
+  recognition.onerror=(event)=>{
+   statusText.textContent=
+   "Mikrofona kļūda: "+event.error+
+   ". Vari izmantot teksta ievadi.";
+  };
 
-recognition.onstart=function(){
-  document.getElementById("status").textContent=
-  "JARVIS klausās...";
-}; 
+  recognition.onend=()=>{
+   if(statusText.textContent==="JARVIS klausās..."){
+    statusText.textContent="JARVIS gatavs.";
+   }
+  };
 
- recognition.start();
+  recognition.start();
+
+ }catch(error){
+  statusText.textContent="Neizdevās ieslēgt mikrofonu.";
+ }
+}
+
+function stopVoice(){
+ if(recognition){
+  recognition.stop();
+  recognition=null;
+ }
+ if("speechSynthesis" in window){
+  speechSynthesis.cancel();
+ }
+ statusText.textContent="JARVIS apturēts.";
 }
 </script>
+
 </body>
 </html>
